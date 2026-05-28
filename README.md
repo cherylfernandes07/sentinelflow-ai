@@ -50,22 +50,125 @@ We built SentinelFlow to explore a critical question:
 
 # 💡 The Solution
 
-SentinelFlow AI is a self-healing orchestration platform that continuously monitors infrastructure health and dynamically reroutes requests across providers and recovery strategies.
+# 💡 Current Implementation
 
-The system:
-- detects outages automatically
-- retries intelligently
-- reroutes requests dynamically
-- degrades gracefully
-- preserves conversation continuity
-- informs users transparently
-- maintains operational visibility during failures
+SentinelFlow AI is a resilient orchestration layer that routes AI requests across providers and recovery strategies while monitoring infrastructure health.
 
-Rather than exposing raw infrastructure errors, SentinelFlow provides trustworthy recovery behavior.
+# 🚧 Current MVP Status
+
+The current SentinelFlow MVP successfully demonstrates:
+
+* end-to-end React → FastAPI communication
+* AI request orchestration
+* TrueFoundry gateway connectivity
+* Google ADK agent execution
+* provider abstraction architecture
+* automatic fallback handling
+* structured resilience event reporting
+
+The system can already simulate provider failure scenarios and recover gracefully using fallback routing logic.
+
+
+The current MVP includes:
+
+* provider abstraction architecture
+* FastAPI orchestration backend
+* TrueFoundry gateway integration
+* Google ADK agent execution
+* async failover handling
+* fallback provider routing
+* structured resilience event reporting
+* graceful degradation responses
+
+The platform can dynamically:
+
+* detect provider failures
+* reroute requests to fallback providers
+* return infrastructure status metadata
+* preserve conversational continuity during outages
+
+Rather than exposing raw provider exceptions directly to users, SentinelFlow returns structured recovery-aware responses that keep the system operational under failure conditions.
+
 
 ---
 
 # 🧠 Core Resilience Features
+# 🧠 Implemented Resilience Features
+
+## ✅ Multi-Provider Failover
+
+SentinelFlow currently supports provider failover routing between:
+
+* TrueFoundry-hosted Gemini
+* OpenAI fallback providers
+
+The orchestration engine:
+
+* attempts primary provider execution
+* detects failures/timeouts
+* reroutes automatically to fallback providers
+* returns structured system health metadata
+
+Example API response:
+
+```json
+{
+  "provider": "openai",
+  "fallback": true,
+  "system_status": "degraded",
+  "events": [
+    "tfy_failed",
+    "fallback_to_openai"
+  ]
+}
+```
+
+# 📡 Example Failover Response
+
+```json
+{
+  "response": "Fallback provider response...",
+  "provider": "openai",
+  "fallback": true,
+  "system_status": "degraded",
+  "events": [
+    "tfy_failed",
+    "fallback_to_openai"
+  ]
+}
+```
+
+
+## ✅ Provider Abstraction Layer
+
+Providers are implemented behind a common async interface:
+
+* `TrueFoundryProvider`
+* `OpenAIProvider`
+
+This allows new providers to be added without modifying orchestration logic.
+
+## ✅ TrueFoundry + Google ADK Integration
+
+SentinelFlow integrates:
+
+* Google ADK agents
+* LiteLLM
+* TrueFoundry AI Gateway
+
+This enables centralized model routing, observability, and infrastructure abstraction.
+
+## ✅ Structured Failure Events
+
+The backend emits resilience events including:
+
+* provider failures
+* fallback activation
+* degraded system status
+* critical outage states
+
+These events can later power observability dashboards and reliability analytics.
+
 
 ## 🔁 Multi-Provider Failover
 
@@ -183,26 +286,34 @@ The orchestration layer must adapt dynamically while maintaining usability.
 
 # 🧭 System Architecture
 
+
 ```mermaid
 flowchart TD
 
-User --> Orchestrator
+User --> ReactFrontend
 
-Orchestrator --> HealthMonitor
-HealthMonitor --> RoutingLayer
+ReactFrontend --> FastAPIBackend
 
-RoutingLayer --> OpenAI
-RoutingLayer --> Claude
-RoutingLayer --> MCP
-RoutingLayer --> Cache
+FastAPIBackend --> FailoverEngine
 
-RoutingLayer --> RetryEngine
-RetryEngine --> ResponseGenerator
+FailoverEngine --> TrueFoundryGateway
+FailoverEngine --> OpenAIProvider
+
+TrueFoundryGateway --> GoogleADK
+GoogleADK --> Gemini
 ```
+
 
 ---
 
 # ⚙️ Tech Stack
+
+# ⚙️ Tech Stack
+
+## Frontend
+
+* React
+* Tailwind CSS
 
 ## Backend
 
@@ -212,14 +323,23 @@ RetryEngine --> ResponseGenerator
 
 ## AI Infrastructure
 
-* TrueFoundry Resilient Agents
-* OpenAI API
-* Claude API
+* Google ADK
+* LiteLLM
+* TrueFoundry AI Gateway
+* Gemini models
+* OpenAI models
 
-## Frontend
+## Orchestration
 
-* React / Next.js
-* Tailwind CSS
+* async failover engine
+* provider abstraction layer
+* structured resilience events
+
+## Deployment (planned)
+
+* Vercel (frontend)
+* Render/Railway (backend)
+
 
 ## Observability
 
